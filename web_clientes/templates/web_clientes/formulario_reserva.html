@@ -1,0 +1,50 @@
+{% include "includes/navbar.html" %}
+
+<form method="POST" style="max-width: 500px; margin: auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+    {% csrf_token %}
+
+    <h3 style="border-bottom: 2px solid #eee; padding-bottom: 10px;">Datos del Pasajero</h3>
+
+    {% if user.is_authenticated and not user.is_staff %}
+        <p><strong>Pasajero:</strong> {{ user.get_full_name }}</p>
+        <p><strong>RUT:</strong> {{ user.rut }}</p>
+        
+        <input type="hidden" name="rut" value="{{ user.rut }}">
+        <input type="hidden" name="nombre" value="{{ user.get_full_name }}">
+    {% else %}
+        <label style="display: block; margin-top: 10px;">RUT Cliente:</label>
+        <input type="text" name="rut" required placeholder="12.345.678-9" style="width: 100%; padding: 8px; margin-bottom: 10px;">
+        
+        <label style="display: block;">Nombre Completo Cliente:</label>
+        <input type="text" name="nombre" required placeholder="Juan Pérez" style="width: 100%; padding: 8px; margin-bottom: 10px;">
+        
+        {% if user.is_staff %}
+            <div style="background: #fff3cd; padding: 10px; border-radius: 5px; margin-top: 10px; font-size: 0.9em;">
+                <strong>Modo Trabajador:</strong> Ingresa los datos del cliente que tienes en frente.
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <div style="margin-top: 25px; padding: 15px; background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px;">
+        <h3 style="margin-top: 0; font-size: 1.1em; color: #333;">Información de Pago</h3>
+        <p style="font-size: 0.85em; color: #666; margin-bottom: 15px;">(Simulación de pasarela segura)</p>
+
+        <label style="display: block; font-size: 0.9em;">Número de Tarjeta:</label>
+        <input type="text" placeholder="**** **** **** 1234" maxlength="19" style="width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ccc;">
+
+        <div style="display: flex; gap: 10px;">
+            <div style="flex: 1;">
+                <label style="display: block; font-size: 0.9em;">Vencimiento:</label>
+                <input type="text" placeholder="MM/AA" maxlength="5" style="width: 100%; padding: 8px; border: 1px solid #ccc;">
+            </div>
+            <div style="flex: 1;">
+                <label style="display: block; font-size: 0.9em;">CVV:</label>
+                <input type="password" placeholder="123" maxlength="3" style="width: 100%; padding: 8px; border: 1px solid #ccc;">
+            </div>
+        </div>
+    </div>
+    
+    <button type="submit" style="width: 100%; margin-top: 20px; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">
+        Confirmar y Pagar Reserva
+    </button>
+</form>

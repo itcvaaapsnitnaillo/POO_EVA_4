@@ -1,0 +1,62 @@
+{% include "includes/navbar.html" %}
+
+<div class="container" style="max-width: 1100px; margin: 30px auto; font-family: sans-serif;">
+    <h1 style="color: #1a237e;">📈 Panel de Ventas Administrativo</h1>
+
+    <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;">
+        <form method="GET" style="display: flex; gap: 20px; align-items: flex-end;">
+            <div>
+                <label style="display: block; font-size: 0.8em; color: #666;">Fecha de Venta:</label>
+                <input type="date" name="fecha_inicio" value="{{ fecha_actual }}" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+            </div>
+            
+            <div style="flex-grow: 1;">
+                <label style="display: block; font-size: 0.8em; color: #666;">Destino del Vuelo:</label>
+                <input type="text" name="destino" value="{{ destino_actual }}" placeholder="Ej: España" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+            </div>
+
+            <button type="submit" style="background: #1a237e; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                🔍 Filtrar Reporte
+            </button>
+            
+            <a href="{% url 'trabajador:reporte_ventas' %}" style="text-decoration: none; font-size: 0.8em; color: #c62828;">Limpiar Filtros</a>
+        </form>
+    </div>
+
+    <div style="background: #2e7d32; color: white; padding: 20px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+            <span style="font-size: 0.9em; opacity: 0.9;">Total en este periodo/filtro:</span>
+            <h2 style="margin: 0; font-size: 2.5em;">${{ total }}</h2>
+        </div>
+        <div style="text-align: right;">
+            <span style="font-size: 1.2em;">📊 {{ reservas.count }} Ventas</span>
+        </div>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+        <thead style="background: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+            <tr>
+                <th style="padding: 15px; text-align: left;">ID Reserva</th>
+                <th style="padding: 15px; text-align: left;">Pasajero</th>
+                <th style="padding: 15px; text-align: left;">Ruta</th>
+                <th style="padding: 15px; text-align: left;">Fecha Venta</th>
+                <th style="padding: 15px; text-align: right;">Monto</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reservas %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 15px;">#{{ r.id }}</td>
+                <td style="padding: 15px;"><strong>{{ r.nombre_pasajero }}</strong><br><small>{{ r.rut_pasajero }}</small></td>
+                <td style="padding: 15px;">{{ r.FK_ID_asiento.vuelo.origen }} ➔ {{ r.FK_ID_asiento.vuelo.destino }}</td>
+                <td style="padding: 15px;">{{ r.fecha_reserva|date:"d/m/Y H:i" }}</td>
+                <td style="padding: 15px; text-align: right; font-weight: bold; color: #2e7d32;">${{ r.monto_total }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="padding: 30px; text-align: center; color: #999;">No se encontraron ventas con estos filtros.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

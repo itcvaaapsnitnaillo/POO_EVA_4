@@ -1,0 +1,51 @@
+<style>
+    .navbar-superior {
+        background-color: #1a237e;
+        color: white;
+        padding: 0 50px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 70px;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    .nav-opciones { display: flex; height: 100%; gap: 20px; }
+    .nav-item {
+        display: flex; align-items: center; padding: 0 20px;
+        text-decoration: none; color: #cfd8dc; font-weight: 500;
+        border-bottom: 4px solid transparent; transition: 0.3s;
+    }
+    .nav-item:hover { background-color: rgba(255,255,255,0.1); color: white; }
+    .nav-item.active { color: white; border-bottom: 4px solid #ffc107; }
+    .user-info { display: flex; align-items: center; gap: 15px; font-size: 0.9em; }
+    .badge-rol { background: #ffc107; color: black; padding: 2px 8px; border-radius: 12px; font-weight: bold; font-size: 0.8em; }
+</style>
+
+<nav class="navbar-superior">
+    <div class="nav-opciones">
+        <a href="{% url 'trabajador:lista_vuelos' %}" class="nav-item">✈️ Vuelos</a>
+        <a href="{% url 'web_clientes:lista_paquetes' %}" class="nav-item">🗺️ Paquetes</a>
+
+        {% if user.is_authenticated %}
+            {% if not user.is_staff %}
+                <a href="{% url 'web_clientes:mis_reservas' %}" class="nav-item">📋 Mis Reservas</a>
+            {% else %}
+                <a href="{% url 'trabajador:reporte_ventas' %}" class="nav-item">📈 Reportes</a>
+                <a href="#" class="nav-item">❌ Cancelar Reserva</a> 
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <div class="user-info">
+        {% if user.is_authenticated %}
+            <span class="badge-rol">{% if user.is_staff %}Staff{% else %}Cliente{% endif %}</span>
+            <span>{{ user.username }}</span>
+            <a href="{% url 'login:logout' %}" style="color: #ff8a80; text-decoration: none;">Salir</a>
+        {% else %}
+            <a href="{% url 'login:login' %}" style="color: white; text-decoration: none;">Entrar</a>
+        {% endif %}
+    </div>
+</nav>

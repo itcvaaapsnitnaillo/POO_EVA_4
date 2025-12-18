@@ -1,0 +1,62 @@
+{% include "includes/navbar.html" %}
+
+
+<div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 40px;">
+    <form method="GET" style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 15px; align-items: flex-end;">
+        <div>
+            <label style="display: block; font-size: 0.85em; color: #2e7d32; font-weight: bold; margin-bottom: 8px;">🛫 Punto de Partida:</label>
+            <input type="text" name="salida" value="{{ salida_actual }}" placeholder="Ciudad de origen..." 
+                   style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; box-sizing: border-box;">
+        </div>
+        
+        <div>
+            <label style="display: block; font-size: 0.85em; color: #1a237e; font-weight: bold; margin-bottom: 8px;">📍 Destinos Incluidos:</label>
+            <input type="text" name="destino" value="{{ destino_actual }}" placeholder="Ej: París, Roma, Tokio..." 
+                   style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; box-sizing: border-box;">
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <button type="submit" style="background: #2e7d32; color: white; border: none; padding: 13px 30px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s;">
+                Filtrar Paquetes
+            </button>
+            {% if salida_actual or destino_actual %}
+                <a href="{% url 'web_clientes:lista_paquetes' %}" style="color: #d32f2f; text-decoration: none; font-size: 0.9em;">✖ Limpiar</a>
+            {% endif %}
+        </div>
+    </form>
+    <p style="margin: 10px 0 0 0; font-size: 0.75em; color: #888;">* El filtro de destinos mostrará paquetes que contengan <strong>cualquiera</strong> de las ciudades ingresadas.</p>
+</div>
+
+<div class="container" style="max-width: 1000px; margin: auto; padding: 20px;">
+    <h1 style="text-align: center; color: #1a237e;">🗺️ Paquetes Multi-Destino</h1>
+    <p style="text-align: center; color: #666;">Viajes con escalas programadas a un precio único</p>
+
+    <div class="vuelos-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
+        {% for item in datos_paquetes %}
+        <div class="vuelo-card" style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-left: 5px solid #4caf50;">
+            <div class="vuelo-info">
+                <h2 style="margin-top: 0; color: #1a237e;">{{ item.paquete.nombre }}</h2>
+                <p style="font-size: 0.9em; color: #555;">{{ item.paquete.descripcion }}</p>
+                
+                <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; margin: 15px 0;">
+                    <strong style="display: block; margin-bottom: 5px; font-size: 0.8em; color: #888;">ITINERARIO DEL PAQUETE:</strong>
+                    {% for vuelo in item.vuelos %}
+                        <div style="font-size: 0.9em; margin-bottom: 5px;">
+                            ✈️ <strong>{{ vuelo.origen }}</strong> a <strong>{{ vuelo.destino }}</strong>
+                            <br><small style="color: #666;">Salida: {{ vuelo.fecha_salida|date:"d/m H:i" }}</small>
+                        </div>
+                        {% if not forloop.last %}<div style="text-align: center; color: #4caf50;">⬇️</div>{% endif %}
+                    {% endfor %}
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                    <span style="font-size: 1.5em; color: #2e7d32; font-weight: bold;">${{ item.paquete.precio_paquete }}</span>
+                    <a href="#" class="btn-ver" style="background: #4caf50; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold;">Reservar Paquete</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="text-align: center; grid-column: 1 / -1;">No hay paquetes disponibles actualmente.</p>
+        {% endfor %}
+    </div>
+</div>

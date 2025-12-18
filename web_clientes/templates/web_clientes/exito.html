@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>¡Compra Exitosa!</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; margin: 0; text-align: center; }
+        .success-banner { background: #2e7d32; color: white; padding: 40px 20px; }
+        .check-icon { font-size: 50px; background: white; color: #2e7d32; width: 80px; height: 80px; line-height: 80px; border-radius: 50%; display: inline-block; margin-bottom: 20px; }
+        
+        .container { max-width: 600px; margin: -50px auto 50px auto; padding: 0 20px; }
+        
+        /* Reutilizamos el estilo del ticket que definimos antes */
+        .ticket { background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); overflow: hidden; text-align: left; }
+        .ticket-header { background: #1a237e; color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .ticket-body { padding: 30px; }
+        .label { color: #888; font-size: 0.7em; text-transform: uppercase; }
+        .value { font-weight: bold; font-size: 1.1em; color: #333; display: block; }
+        
+        .actions { margin-top: 30px; display: flex; gap: 15px; justify-content: center; }
+        .btn { padding: 12px 25px; border-radius: 5px; text-decoration: none; font-weight: bold; }
+        .btn-primary { background: #1a237e; color: white; }
+        .btn-outline { border: 2px solid #1a237e; color: #1a237e; }
+    </style>
+</head>
+<body>
+
+    <div class="success-banner">
+        <div class="check-icon">✓</div>
+        <h1>¡Reserva Confirmada!</h1>
+        <p>Tu pago ha sido procesado correctamente. ¡Buen viaje, {{ reserva.nombre_pasajero }}!</p>
+    </div>
+
+    <div class="container">
+        <div class="ticket">
+            <div class="ticket-header">
+                <span style="font-weight: bold;">TARJETA DE EMBARQUE</span>
+                <span>#{{ reserva.id }}</span>
+            </div>
+            <div class="ticket-body">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <div>
+                        <span class="label">Pasajero</span>
+                        <span class="value">{{ reserva.nombre_pasajero }}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="label">Vuelo ID</span>
+                        <span class="value">{{ reserva.FK_ID_asiento.vuelo.N_vuelo|stringformat:".8s" }}</span>
+                    </div>
+                </div>
+
+                <div style="background: #f1f3f9; padding: 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="text-align: center;">
+                        <span class="label">Origen</span>
+                        <span class="value" style="font-size: 1.4em;">{{ reserva.FK_ID_asiento.vuelo.origen }}</span>
+                    </div>
+                    <div style="font-size: 1.5em;">✈️</div>
+                    <div style="text-align: center;">
+                        <span class="label">Destino</span>
+                        <span class="value" style="font-size: 1.4em;">{{ reserva.FK_ID_asiento.vuelo.destino }}</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+                    <div>
+                        <span class="label">Asiento</span>
+                        <span class="value" style="font-size: 1.8em; color: #1a237e;">{{ reserva.FK_ID_asiento.numero }}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="label">Salida</span>
+                        <span class="value">{{ reserva.FK_ID_asiento.vuelo.fecha_salida|date:"d M, H:i" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a href="{% url 'trabajador:lista_vuelos' %}" class="btn btn-primary">Volver al Inicio</a>
+            <a href="javascript:window.print()" class="btn btn-outline">🖨️ Imprimir Voleto</a>
+        </div>
+    </div>
+
+</body>
+</html>

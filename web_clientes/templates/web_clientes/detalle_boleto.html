@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Detalle de Boleto #{{ reserva.id }}</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; margin: 0; }
+        
+        .navbar-superior { background-color: #1a237e; color: white; padding: 0 50px; display: flex; align-items: center; justify-content: space-between; height: 70px; }
+        .nav-item { color: #cfd8dc; text-decoration: none; padding: 0 15px; }
+
+        .container { max-width: 600px; margin: 50px auto; padding: 20px; }
+        
+        .ticket {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+
+        .ticket-header {
+            background: #1a237e;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .ticket-body {
+            padding: 30px;
+            position: relative;
+        }
+
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .label { color: #888; font-size: 0.8em; text-transform: uppercase; display: block; }
+        .value { font-weight: bold; font-size: 1.1em; color: #333; }
+
+        .perforacion {
+            border-top: 2px dashed #ddd;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .ticket-footer {
+            background: #f9f9f9;
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid #eee;
+        }
+
+        .btn { padding: 12px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; transition: 0.3s; text-decoration: none; display: inline-block; }
+        .btn-cancelar { background: #ffebee; color: #c62828; border: 1px solid #c62828; }
+        .btn-cancelar:hover { background: #c62828; color: white; }
+        .btn-reagendar { background: #e3f2fd; color: #1565c0; border: 1px solid #1565c0; }
+        .btn-reagendar:hover { background: #1565c0; color: white; }
+    </style>
+</head>
+<body>
+
+{% include "includes/navbar.html" %}
+
+
+    <div class="container">
+        <div class="ticket">
+            <div class="ticket-header">
+                <h2>PASAPORTE DE EMBARQUE</h2>
+                <p>Vuelo: {{ reserva.FK_ID_asiento.vuelo.N_vuelo|stringformat:".8s" }}</p>
+            </div>
+
+            <div class="ticket-body">
+                <div class="info-row">
+                    <div>
+                        <span class="label">Pasajero</span>
+                        <span class="value">{{ reserva.nombre_pasajero }}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="label">RUT</span>
+                        <span class="value">{{ reserva.rut_pasajero }}</span>
+                    </div>
+                </div>
+
+                <div class="info-row" style="background: #f1f3f9; padding: 15px; border-radius: 10px;">
+                    <div>
+                        <span class="label">Origen</span>
+                        <span class="value">{{ reserva.FK_ID_asiento.vuelo.origen }}</span>
+                    </div>
+                    <div style="font-size: 1.5em;">✈️</div>
+                    <div style="text-align: right;">
+                        <span class="label">Destino</span>
+                        <span class="value">{{ reserva.FK_ID_asiento.vuelo.destino }}</span>
+                    </div>
+                </div>
+
+                <div class="info-row" style="margin-top: 20px;">
+                    <div>
+                        <span class="label">Asiento</span>
+                        <span class="value" style="font-size: 1.8em; color: #1a237e;">{{ reserva.FK_ID_asiento.numero }}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="label">Fecha y Hora</span>
+                        <span class="value">{{ reserva.FK_ID_asiento.vuelo.fecha_salida|date:"d M, Y H:i" }}</span>
+                    </div>
+                </div>
+
+                <div class="perforacion"></div>
+                
+                <p style="text-align: center; color: #888; font-size: 0.8em;">Presente este boleto digital en el mostrador</p>
+            </div>
+            
+            {% if reserva.estado == 'pagado' %}
+            <div class="ticket-footer">
+                <a href="#" class="btn btn-reagendar">🗓️ Re-agendar</a>
+                
+                <form action="{% url 'web_clientes:cancelar_reserva' reserva.id %}" method="POST" onsubmit="return confirm('¿Estás seguro de que deseas cancelar este viaje?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-cancelar">❌ Cancelar Viaje</button>
+                </form>
+            </div>
+            {% endif %}
+            <span>___Estado actual: {{ reserva.estado }} - N°: {{reserva.id}}</span>
+        </div>
+    </div>
+
+</body>
+</html>
